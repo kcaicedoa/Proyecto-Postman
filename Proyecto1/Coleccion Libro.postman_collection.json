@@ -1,0 +1,740 @@
+{
+  "info": {
+    "_postman_id": "2d4c7af3-b900-4efe-9b13-eb98882abbd1",
+    "name": "Coleccion Libro",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60677467",
+    "_collection_link": "https://go.postman.co/collection/60677467-2d4c7af3-b900-4efe-9b13-eb98882abbd1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticacion",
+      "item": [
+        {
+          "name": "Autenticacion camino no feliz",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"name\",pm.variables.replaceIn(\"{{$randomFirstName}}\"));",
+                  "pm.environment.set(\"email\", pm.variables.replaceIn(\"{{$randomEmail}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response body contains error message\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"Invalid or missing client email.\");",
+                  "});",
+                  "pm.test(\"Response status code is 400\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n   \"clientName\": \"{{name}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}api-clients/",
+              "host": [
+                "{{URL api}}api-clients"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Autenticacion camino feliz",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"name\",pm.variables.replaceIn(\"{{$randomFirstName}}\"));",
+                  "pm.environment.set(\"email\", pm.variables.replaceIn(\"{{$randomEmail}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"token\", pm.response.json().accessToken);",
+                  "pm.test(\"Token is set\", function () {",
+                  "    pm.expect(pm.environment.get(\"token\")).to.not.be.null;",
+                  "});",
+                  "pm.test(\"status code 201\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n   \"clientName\": \"{{name}}\",\r\n   \"clientEmail\": \"{{email}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}api-clients/",
+              "host": [
+                "{{URL api}}api-clients"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Estado",
+      "item": [
+        {
+          "name": "Estado del api",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is OK\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"OK\")",
+                  "})",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200)",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}status",
+              "host": [
+                "{{URL api}}status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Libros",
+      "item": [
+        {
+          "name": "Lista de libros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(responseCode.code).to.equal(200);",
+                  "});",
+                  "pm.test(\"the name of the first book is 'The Russian'\", function () {",
+                  "    pm.expect(pm.response.json()[0].name).to.equal(\"The Russian\");",
+                  "})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{libros}}",
+              "host": [
+                "{{URL api}}{{libros}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Libro Camino feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response status code is 200\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"Response body contains the correct book details\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.eql(1);",
+                  "    pm.expect(jsonData.name).to.eql(\"The Russian\");",
+                  "    pm.expect(jsonData.author).to.eql(\"James Patterson and James O. Born\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{libros}}/1",
+              "host": [
+                "{{URL api}}{{libros}}"
+              ],
+              "path": [
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Libro Camino no feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Response body contains error message\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(\"No book with id 99\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{libros}}/99",
+              "host": [
+                "{{URL api}}{{libros}}"
+              ],
+              "path": [
+                "99"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ordenes",
+      "item": [
+        {
+          "name": "Enviar Orden Camino Feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"orderId\", pm.response.json().orderId);",
+                  "",
+                  "pm.test(\"Order created successfully\", function () {",
+                  "    pm.expect(pm.response.json().created).to.be.true;",
+                  "});",
+                  "pm.test(\"status code 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"bookId\": 1,\r\n  \"customerName\": \"{{name}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}{{pedido}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enviar Orden Camino no feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid bearer token\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Invalid bearer token.\");",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "12345",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"bookId\": 1,\r\n  \"customerName\": \"{{name}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}{{pedido}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener pedidos camino feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"orderId exists in array\", function () {",
+                  "    var data = pm.response.json();",
+                  "    const exists = data.some(item => item.id === pm.environment.get(\"orderId\"));",
+                  "    pm.expect(exists).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{pedido}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener pedidos camino no feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Invalid bearer token\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Invalid bearer token.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "123",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{pedido}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "obtener orden camino feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate name\", function () {",
+                  "    pm.expect(pm.response.json().customerName).to.eql(pm.environment.get(\"name\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{pedido}}/{{orderId}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ],
+              "path": [
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "obtener orden camino no feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate error message\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"No order with id 1234.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{URL api}}{{pedido}}/1234",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ],
+              "path": [
+                "1234"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar orden camino feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"customerName\": \"{{$randomFirstName}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}{{pedido}}/{{orderId}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ],
+              "path": [
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar orden camino no feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Order not found\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"No order with id 1234.\");",
+                  "});",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"customerName\": \"{{$randomFirstName}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}{{pedido}}/1234",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ],
+              "path": [
+                "1234"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar orden camino feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}{{pedido}}/{{orderId}}",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ],
+              "path": [
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar orden camino no feliz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Order not found\", function () {",
+                  "    pm.expect(pm.response.json().error).to.eql(\"No order with id 1234.\");",
+                  "});",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{URL api}}{{pedido}}/1234",
+              "host": [
+                "{{URL api}}{{pedido}}"
+              ],
+              "path": [
+                "1234"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
